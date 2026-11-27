@@ -1,0 +1,52 @@
+{
+  "id": "com.clodhub.site-host",
+  "name": "Site host",
+  "kind": "component",
+  "status": "example",
+  "package": "pkg:clod/com.clodhub/site-host",
+  "version": "0.1.0",
+  "ports": [
+    {
+      "id": "site-host",
+      "name": "Site host",
+      "direction": "output",
+      "kind": "interface",
+      "type": "com.clodhub/site-host",
+      "version": "1.0.0"
+    }
+  ],
+  "settings": [
+    {
+      "id": "provider",
+      "name": "Provider",
+      "type": "string",
+      "required": false,
+      "secret": false,
+      "default": "own-hardware"
+    },
+    {
+      "id": "siteAddress",
+      "name": "Siteaddress",
+      "type": "string",
+      "required": false,
+      "secret": false,
+      "default": "http://localhost:3000"
+    },
+    {
+      "id": "accountReference",
+      "name": "Accountreference",
+      "type": "string",
+      "required": false,
+      "secret": false,
+      "default": "none"
+    },
+    {
+      "id": "port",
+      "name": "Port",
+      "type": "number",
+      "required": false,
+      "secret": false,
+      "default": 3000
+    }
+  ]
+}

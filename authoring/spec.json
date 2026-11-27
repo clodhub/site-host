@@ -1,0 +1,325 @@
+{
+  "name": "site-host",
+  "version": "0.1.0",
+  "sourceRevision": "219d7dc979278f850fe0efd83c5e11eee26c3217",
+  "title": "Site host",
+  "description": "Runs a shop's Next.js application on the owner's machine or on Netlify or Vercel: security headers and next.config, an environment check, the deployment steps for each provider and what each provider costs.",
+  "facilities": [
+    {
+      "id": "site-host",
+      "description": "Security headers and next.config, a check of the environment before deploying, deployment steps and cost notes for own hardware, Netlify Free, Netlify Personal and Vercel Pro, and the health route's answer"
+    }
+  ],
+  "provides": [
+    {
+      "id": "site-host",
+      "type": "com.clodhub/site-host",
+      "version": "1.0.0",
+      "path": "interfaces/site-host.json"
+    }
+  ],
+  "requires": [],
+  "collect": [
+    {
+      "id": "provider",
+      "type": "string",
+      "grammar": "slug",
+      "required": false,
+      "secret": false,
+      "default": "own-hardware"
+    },
+    {
+      "id": "siteAddress",
+      "type": "string",
+      "grammar": "address",
+      "required": false,
+      "secret": false,
+      "default": "http://localhost:3000"
+    },
+    {
+      "id": "accountReference",
+      "type": "string",
+      "grammar": "slug",
+      "required": false,
+      "secret": false,
+      "default": "none"
+    },
+    {
+      "id": "port",
+      "type": "integer",
+      "grammar": "integer",
+      "required": false,
+      "secret": false,
+      "default": 3000
+    }
+  ],
+  "dependencies": [],
+  "tools": {
+    "node": "26.5"
+  },
+  "suites": [
+    {
+      "id": "web",
+      "argv": [
+        "node",
+        "--test",
+        "tests/web.test.ts"
+      ]
+    }
+  ],
+  "templates": [
+    "implementation/server/settings.ts"
+  ],
+  "text": {
+    "purpose": "A shop is one Next.js application that has to run somewhere: on the owner's own machine, or on a hosting provider. This component holds what depends on that choice. `securityHeaders` and `nextConfig` give every page the source's security headers (HSTS only over https) and drop the X-Powered-By header; `checkEnvironment` stops a deployment that lacks a required variable; `deploySteps` lists, for the chosen provider, the commands from installing to the health check, never with a secret value in them; `providerNotes` states what the provider costs and limits and what happens at the limits, from the provider's own pages; `health` answers the shop's `/api/health` route. Its suitability profiles are the recipe's hosting choices: `own-hardware`, `netlify-free`, `netlify-personal` and `vercel-pro`.",
+    "userInputs": "`provider` is written by the recipe's hosting job from the selected suitability profile (`own-hardware`, `netlify-free`, `netlify-personal` or `vercel-pro`). `siteAddress` is the shop's public address (https://studio.example.com; `http://localhost:3000` for a trial). `accountReference` is the provider's team slug (`none` for a personal account or own hardware). `port` is the port `next start` listens on, on the owner's machine.",
+    "integration": "`next.config.mjs` exports `nextConfig({ ...the application's own config })`; `app/api/health/route.ts` exports `GET = () => health()`. Other components take `installedSettings().siteAddress` as the site's address (site-metadata's canonical links, reservations' links in emails). Before a deployment the agent runs `checkEnvironment` with the application's declared variables and stops on any missing, then runs `deploySteps(provider, { variables })` in order and shows `providerNotes(provider)` to the owner. Server only.",
+    "infrastructure": "Own hardware: a machine that stays on, Node 26, a fixed address or dynamic DNS name and Caddy (or another TLS proxy) for https; nothing is charged by a provider. Netlify Free: an account, no charge, 300 credits a month with a hard limit. Netlify Personal: $9 a month, 1,000 credits. Vercel Pro: $20 a month per developer seat with $20 of usage credit, then usage on demand. On Netlify and Vercel the functions keep no memory or disk between requests, so the records slot takes mongodb-records there. Prices and limits as read on 2026-11-26 (sources in `suitability.json` and `providerNotes`).",
+    "verification": "`tests/web.test.ts` checks the settings template and its forms, the source's security headers with HSTS only over https, the merged next.config, the environment check, the steps for own hardware (with and without https), Netlify (a custom domain and a netlify.app one) and Vercel (with variables and without), that the providers equal the suitability profiles and have sourced notes, the health response and the example plan. The class suite (`classes/site-host-class/check.mjs`) checks the shared contract for every provider an implementation offers, including that no command carries a secret from the environment.",
+    "scenarios": "A therapist runs her shop on a small home server: `next build`, `next start` on port 3000 and Caddy in front for https://studio.example.com. A florist with little traffic starts on Netlify Free and moves to Netlify Personal when a month's credits run short. A busy salon with several staff on the dashboard runs on Vercel Pro.",
+    "updates": "Patch updates replace the files only; nothing is stored. A move to another provider is a new hosting selection: the steps of the new provider are run and the old project is removed by hand. Removing the component removes the headers and the health answer; the application then needs its own."
+  },
+  "agentInstructions": "Select this component for the site-host slot of every web shop; the recipe's hosting job selects the profile and writes `provider`. Set `siteAddress` from the address question (a public https address for Netlify and Vercel: `deploySteps` refuses localhost there) and `accountReference` from the hosting account question (`none` when there is none). Before deploying, call `checkEnvironment` with the application's declarations and stop with the missing names; show the owner `providerNotes(provider)`; then run `deploySteps(provider, { variables })` in order, doing the steps with an empty command by hand. Never offer Vercel Hobby for a shop: Vercel's Terms of Service allow it only for personal or non-commercial use. Pair Netlify and Vercel with mongodb-records, never memory-records.",
+  "developerInstructions": "Own hardware: install Node 26 and Caddy, keep `.env.production` beside package.json out of git, and run `next start` under the machine's service manager. Netlify and Vercel: install their command line tools, sign in or set NETLIFY_AUTH_TOKEN or VERCEL_TOKEN, and point the domain's DNS at the provider. To check: `curl --fail https://<your site>/api/health` answers `{\"ok\":true}`, and the response headers include X-Frame-Options DENY (and Strict-Transport-Security over https).",
+  "suitability": {
+    "format": 1,
+    "jobs": [
+      "hosting"
+    ],
+    "profiles": [
+      {
+        "id": "own-hardware",
+        "load": {},
+        "cost": "none",
+        "regions": [
+          "any"
+        ],
+        "compliance": [],
+        "provider": {
+          "name": "Next.js server on the owner's machine",
+          "tier": "own hardware",
+          "limitsSource": null
+        },
+        "notes": "No provider limits apply and none were measured, so limitsSource is null and load is empty: capacity is the machine's. next build, then next start, behind the owner's TLS proxy (Caddy). The machine, its power, a fixed address or dynamic DNS name, certificates and backups are the owner's and are not priced. One process keeps memory and disk between requests, so memory-records works here."
+      },
+      {
+        "id": "netlify-free",
+        "load": {},
+        "cost": "free",
+        "regions": [
+          "any"
+        ],
+        "compliance": [],
+        "provider": {
+          "name": "Netlify",
+          "tier": "Free",
+          "limitsSource": "https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/how-credits-work/"
+        },
+        "notes": "Read on 2026-11-26 (https://www.netlify.com/pricing/ and the credits page): $0, 300 credits a month with a hard limit, no credits for sale on this plan. A production deploy uses 15 credits, compute 10 per GB-hour, bandwidth 20 per GB, web requests 2 per 10,000; when the credits run out every project of the team is paused (Site not available) until the next month. Commercial use: Netlify's Self-Serve Subscription Agreement (https://www.netlify.com/legal/self-serve-subscription-agreement/, 4 November 2026) sets no non-commercial limit on the Free Usage Tier; it gives that tier no service level commitment and lets Netlify suspend free sites. load is empty because Netlify states limits in credits, not in people, requests or storage: deploys, bandwidth and compute draw on the same 300 credits, so no request figure follows from the page. Functions keep no memory or disk: use mongodb-records."
+      },
+      {
+        "id": "netlify-personal",
+        "load": {},
+        "cost": "paid",
+        "regions": [
+          "any"
+        ],
+        "compliance": [],
+        "provider": {
+          "name": "Netlify",
+          "tier": "Personal",
+          "limitsSource": "https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-credit-based-plans/how-credits-work/"
+        },
+        "notes": "Read on 2026-11-26 (https://www.netlify.com/pricing/ and the credits page): $9 a month for 1,000 credits a month at the free plan's rates. Auto recharge (500 credits for $5) is off by default; with it off the projects pause when the credits run out, so the cost stays at $9 (paid, not metered). load is empty for the same reason as netlify-free. Functions keep no memory or disk: use mongodb-records."
+      },
+      {
+        "id": "vercel-pro",
+        "load": {},
+        "cost": "metered",
+        "regions": [
+          "any"
+        ],
+        "compliance": [],
+        "provider": {
+          "name": "Vercel",
+          "tier": "Pro",
+          "limitsSource": "https://vercel.com/docs/limits"
+        },
+        "notes": "Read on 2026-11-26 (https://vercel.com/pricing, https://vercel.com/docs/limits and https://vercel.com/docs/limits/fair-use-guidelines): $20 a month per developer seat with $20 of usage credit; beyond it usage is charged on demand, uncapped unless the team sets a spend limit (a new team's on-demand budget is $200), so the cost is metered. 10 million CDN requests and 1 TB of fast data transfer a month are included, then from $2 per million requests and $0.15 per GB; function invocations $0.60 per million. Functions run up to 300 seconds by default (800 at most). load is empty: Pro has no hard request or storage limit. Hobby is not offered: Vercel's Terms of Service (https://vercel.com/legal/terms, section 4 Hobby Plan) allow Hobby only for personal or non-commercial use, and a shop is commercial. Functions keep no memory or disk: use mongodb-records."
+      }
+    ],
+    "notes": "Prices and limits come only from the pages named in each profile, read on 2026-11-26. Compliance is left empty: Vercel's pricing page lists SOC 2 Type 2, PCI DSS and ISO 27001 for every plan, but the recipe format requests no compliance and names no identifiers for them."
+  },
+  "infrastructure": {
+    "accounts": [
+      "netlify",
+      "vercel"
+    ],
+    "deployedReason": "Hosts the shop's Next.js application: a Netlify account for netlify-free and netlify-personal, a Vercel team for vercel-pro, or one machine the owner runs for own-hardware. The package itself deploys nothing."
+  },
+  "modules": {
+    "server": "server/index.ts"
+  },
+  "toolchains": {
+    "server": [
+      {
+        "name": "node",
+        "versionRange": ">=26.5.0 <27.0.0",
+        "probe": [
+          "node",
+          "--version"
+        ],
+        "install": {
+          "macos": [
+            "brew",
+            "install",
+            "node"
+          ],
+          "windows": [
+            "winget",
+            "install",
+            "--exact",
+            "--id",
+            "OpenJS.NodeJS"
+          ],
+          "linux": null
+        },
+        "manual": "Without the package manager, install Node 26 from nodejs.org (the installer, or the zip or tar archive with its folder put first on PATH); on Linux also from the NodeSource repository."
+      }
+    ]
+  },
+  "upstream": [],
+  "compatibility": {
+    "runtimes": {
+      "node": ">=26.5.0 <27.0.0"
+    },
+    "frameworks": {},
+    "dependencies": [],
+    "styles": {
+      "scope": "none",
+      "namespaces": [],
+      "conflicts": []
+    }
+  },
+  "maintenance": {
+    "owners": [
+      "Level N Ltd"
+    ],
+    "contact": "https://github.com/clodhub/site-host/issues",
+    "repository": "https://github.com/clodhub/site-host",
+    "updates": {
+      "source": "https://github.com/clodhub/site-host/releases",
+      "strategy": "manual"
+    }
+  },
+  "classes": [
+    {
+      "reference": {
+        "name": "pkg:clod/com.clodhub/site-host-class",
+        "version": "1.0.0",
+        "digest": "bcc387d4c405c90f5751379a1da2425459d2b88fc5237e230dcd50703a898fdb"
+      },
+      "descriptor": {
+        "format": 3,
+        "name": "pkg:clod/com.clodhub/site-host-class",
+        "version": "1.0.0",
+        "title": "Site host",
+        "summary": "Runs a shop's Next.js application on the owner's machine or a hosting provider: security headers, environment check, deployment steps and provider costs",
+        "category": "devices-and-hosts/web",
+        "presentation": "none",
+        "provides": [
+          {
+            "type": "com.clodhub/site-host",
+            "version": "1.0.0",
+            "path": "classes/site-host-class/site-host.json",
+            "modules": {
+              "server": [
+                "server/index.ts"
+              ]
+            }
+          }
+        ],
+        "requires": [],
+        "settings": {
+          "type": "object",
+          "properties": {
+            "provider": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,63}$"
+            },
+            "siteAddress": {
+              "type": "string",
+              "pattern": "^https?://[A-Za-z0-9.-]+(:[0-9]{1,5})?(/[A-Za-z0-9_/-]*)?$"
+            },
+            "accountReference": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,63}$"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "inventory": [
+          {
+            "path": "classes/site-host-class/check.mjs",
+            "digest": "350f99df710cddfdcee2e524ac7846ee1eed2520ff26be4971ce40bdd9ce3bd9"
+          },
+          {
+            "path": "classes/site-host-class/runtime.mjs",
+            "digest": "1d85f0dae92d5c6c859cd48a4211a933718ae3e168554a2b00806183c4b661f0"
+          },
+          {
+            "path": "classes/site-host-class/site-host.json",
+            "digest": "2bf2c2ffceb2eae5818a4bbe57b9f2bd8382312ce3e33d349ac29fb88050a035"
+          }
+        ],
+        "verification": [
+          {
+            "id": "shared",
+            "root": "package",
+            "argv": [
+              "node",
+              "classes/site-host-class/check.mjs"
+            ],
+            "cwd": ".",
+            "prepare": [],
+            "tools": {
+              "node": "26.5"
+            },
+            "fixtures": [
+              "classes/site-host-class/check.mjs"
+            ],
+            "locks": [],
+            "network": false,
+            "timeoutSeconds": 60,
+            "expectedExit": 0,
+            "scope": "required-local",
+            "requirements": []
+          }
+        ]
+      }
+    }
+  ],
+  "implements": [
+    {
+      "name": "pkg:clod/com.clodhub/site-host-class",
+      "version": "1.0.0",
+      "digest": "bcc387d4c405c90f5751379a1da2425459d2b88fc5237e230dcd50703a898fdb"
+    }
+  ],
+  "release": {
+    "channel": "features",
+    "fixes": []
+  },
+  "images": [],
+  "vulnerabilityWaivers": [],
+  "supportedPlatforms": [
+    "server"
+  ],
+  "licence": "Apache-2.0",
+  "licenceFile": "LICENCE",
+  "noticeFile": "NOTICE",
+  "platforms": [
+    "server"
+  ]
+}
