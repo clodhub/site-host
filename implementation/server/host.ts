@@ -120,13 +120,13 @@ export function deploySteps(provider: string, options: DeployOptions = {}): Depl
       proxied
         ? {
             description: `Start the shop on port ${port}, open to this machine only, so every request comes through Caddy, which writes the client's address; keep it running with the machine's service manager (systemd or launchd)`,
-            command: ["npx", "next", "start", "--hostname", "127.0.0.1", "--port", String(port)],
+            command: ["npx", "next", "start", "--hostname", "localhost", "--port", String(port)],
           }
         : { description: `Start the shop on port ${port}; keep it running with the machine's service manager (systemd or launchd)`, command: ["npx", "next", "start", "--port", String(port)] },
       ...(proxied
         ? [{
             description: `Serve ${host} over HTTPS: Caddy obtains its certificate, forwards to the shop and replaces any X-Forwarded-For a client sends with the address it sees`,
-            command: ["caddy", "reverse-proxy", "--from", host, "--to", `127.0.0.1:${port}`],
+            command: ["caddy", "reverse-proxy", "--from", host, "--to", `localhost:${port}`],
           }]
         : []),
       health,

@@ -13,7 +13,7 @@ Select this component for the site-host slot of every web shop; the recipe's hos
 - `netlify-free` and `netlify-personal` need the owner's Netlify account, `vercel-pro` a Vercel team (its slug is `accountReference`); `own-hardware` needs none. Provider sign-in tokens stay with whoever deploys, never in settings.
 
 ## For the developer
-Own hardware: install Node 26 and Caddy, keep `.env.production` beside package.json out of git, and run `next start --hostname 127.0.0.1` under the machine's service manager, so the shop is reached only through Caddy, which writes the client's address (the shop's limits on PIN and email code tries count by it). Netlify and Vercel: install their command line tools, sign in or set NETLIFY_AUTH_TOKEN or VERCEL_TOKEN, and point the domain's DNS at the provider. To check: `curl --fail https://<your site>/api/health` answers `{"ok":true}`, and the response headers include X-Frame-Options DENY (and Strict-Transport-Security over https).
+Own hardware: install Node 26 and Caddy, keep `.env.production` beside package.json out of git, and run `next start --hostname localhost` under the machine's service manager, so the shop is reached only through Caddy, which writes the client's address (the shop's limits on PIN and email code tries count by it). Netlify and Vercel: install their command line tools, sign in or set NETLIFY_AUTH_TOKEN or VERCEL_TOKEN, and point the domain's DNS at the provider. To check: `curl --fail https://<your site>/api/health` answers `{"ok":true}`, and the response headers include X-Frame-Options DENY (and Strict-Transport-Security over https).
 
 ## How to check
 From the component directory:

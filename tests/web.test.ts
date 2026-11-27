@@ -63,8 +63,8 @@ test("checkEnvironment lists the required variables that are unset or blank", ()
 
 test("own hardware: next build, then next start behind the owner's TLS proxy", () => {
   const steps = deploySteps("own-hardware", { siteAddress: "https://studio.example.com", port: 3100, variables: ["ADMIN_PIN"] });
-  assert.deepEqual(commands(steps), ["npm ci", "", "npm run build", "npx next start --hostname 127.0.0.1 --port 3100",
-    "caddy reverse-proxy --from studio.example.com --to 127.0.0.1:3100", "curl --fail --silent https://studio.example.com/api/health"]);
+  assert.deepEqual(commands(steps), ["npm ci", "", "npm run build", "npx next start --hostname localhost --port 3100",
+    "caddy reverse-proxy --from studio.example.com --to localhost:3100", "curl --fail --silent https://studio.example.com/api/health"]);
   assert.match(steps[1].description, /\.env\.production.*ADMIN_PIN/);
   // Behind Caddy the shop listens on this machine only: nobody reaches it around the proxy with an X-Forwarded-For of their own.
   assert.match(steps[3].description, /this machine only/);
