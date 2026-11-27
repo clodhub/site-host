@@ -112,13 +112,22 @@ export function deploySteps(provider: string, options: DeployOptions = {}): Depl
   const health: DeployStep = { description: "Check that the shop answers", command: ["curl", "--fail", "--silent", `${siteAddress}/api/health`] };
   const listed = variables.length ? `: ${variables.join(", ")}` : "";
   if (chosen === "own-hardware") {
+    const proxied = siteAddress.startsWith("https://") && !local;
     return [
       { description: "Install the exact dependencies from the lock file", command: ["npm", "ci"] },
       { description: `Put the shop's environment variables in .env.production beside package.json, never in git${listed}; next build and next start read it`, command: [] },
       { description: "Build with the application's build script, which runs next build", command: ["npm", "run", "build"] },
-      { description: `Start the shop on port ${port}; keep it running with the machine's service manager (systemd or launchd)`, command: ["npx", "next", "start", "--port", String(port)] },
-      ...(siteAddress.startsWith("https://") && !local
-        ? [{ description: `Serve ${host} over HTTPS: Caddy obtains its certificate and forwards to the shop`, command: ["caddy", "reverse-proxy", "--from", host, "--to", `localhost:${port}`] }]
+      proxied
+        ? {
+            description: `Start the shop on port ${port}, open to this machine only, so every request comes through Caddy, which writes the client's address; keep it running with the machine's service manager (systemd or launchd)`,
+            command: ["npx", "next", "start", "--hostname", "127.0.0.1", "--port", String(port)],
+          }
+        : { description: `Start the shop on port ${port}; keep it running with the machine's service manager (systemd or launchd)`, command: ["npx", "next", "start", "--port", String(port)] },
+      ...(proxied
+        ? [{
+            description: `Serve ${host} over HTTPS: Caddy obtains its certificate, forwards to the shop and replaces any X-Forwarded-For a client sends with the address it sees`,
+            command: ["caddy", "reverse-proxy", "--from", host, "--to", `127.0.0.1:${port}`],
+          }]
         : []),
       health,
     ];

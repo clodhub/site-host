@@ -7,7 +7,8 @@ const STATELESS = "Functions keep no memory or disk between requests: use mongod
 // Prices and limits as Netlify's and Vercel's pages stated them on 2026-11-26; check the pages again before quoting them.
 export const NOTES: Record<Provider, string> = {
   "own-hardware": "The owner's machine runs next start for the shop. No provider charges or limits apply; the machine, its power, a fixed "
-    + "address or dynamic DNS name, the TLS proxy (Caddy obtains the certificate itself), backups and updates are the owner's. One "
+    + "address or dynamic DNS name, the TLS proxy (Caddy obtains the certificate itself, and the shop listens on the machine only, "
+    + "behind it), backups and updates are the owner's. One "
     + "process keeps its memory and disk between requests, so memory-records works here.",
   "netlify-free": "Netlify Free: no charge, 300 credits a month with a hard limit. A production deploy uses 15 credits, compute 10 per GB-hour, "
     + "bandwidth 20 per GB and web requests 2 per 10,000. When the credits run out every project of the team is paused and shows Site not "
