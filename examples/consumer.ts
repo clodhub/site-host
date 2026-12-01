@@ -1,7 +1,7 @@
 import { checkEnvironment, deploySteps, health, installedSettings, nextConfig, providerNotes } from "../implementation/server/index.ts";
 import type { Declaration } from "../implementation/server/index.ts";
 
-// The variables an Example Studio shop declares (names only; values live in the host's environment).
+// The variables an Example Shop shop declares (names only; values live in the host's environment).
 export const declarations: Declaration[] = [
   { name: "ADMIN_PIN", secret: true, required: true, description: "The owner's PIN for the admin pages" },
   { name: "MONGODB_URI", secret: true, required: true, description: "The MongoDB connection string" },
@@ -10,7 +10,7 @@ export const declarations: Declaration[] = [
 ];
 
 // next.config.mjs: export default nextConfig({ transpilePackages: [] })
-export const config = nextConfig({ images: { formats: ["image/avif", "image/webp"] } }, { siteAddress: "https://studio.example.com" });
+export const config = nextConfig({ images: { formats: ["image/avif", "image/webp"] } }, { siteAddress: "https://shop.example.com" });
 
 // app/api/health/route.ts: export const GET = () => health();
 export const GET = (): Response => health();

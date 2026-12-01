@@ -6,7 +6,7 @@ A shop is one Next.js application that has to run somewhere: on the owner's own 
 Facilities: `site-host` (Security headers and next.config, a check of the environment before deploying, deployment steps and cost notes for own hardware, Netlify Free, Netlify Personal and Vercel Pro, and the health route's answer).
 
 ## User inputs
-`provider` is written by the recipe's hosting job from the selected suitability profile (`own-hardware`, `netlify-free`, `netlify-personal` or `vercel-pro`). `siteAddress` is the shop's public address (https://studio.example.com; `http://localhost:3000` for a trial). `accountReference` is the provider's team slug (`none` for a personal account or own hardware). `port` is the port `next start` listens on, on the owner's machine.
+`provider` is written by the recipe's hosting job from the selected suitability profile (`own-hardware`, `netlify-free`, `netlify-personal` or `vercel-pro`). `siteAddress` is the shop's public address (https://shop.example.com; `http://localhost:3000` for a trial). `accountReference` is the provider's team slug (`none` for a personal account or own hardware). `port` is the port `next start` listens on, on the owner's machine.
 
 - `provider` (string, slug; optional; default `own-hardware`)
 - `siteAddress` (string, address; optional; default `http://localhost:3000`)
@@ -25,7 +25,7 @@ Dependencies: none.
 `tools.lock.json` pins verification tools: node 26.5. Licence: `Apache-2.0` (`LICENCE`, `NOTICE`).
 
 ## Provided interfaces
-- `interfaces/site-host.json` defines `site-host` (com.clodhub/site-host) version 1.0.0.
+- `interfaces/site-host.json` defines `site-host` (com.clodhub/site-host) version 1.1.0.
 
 ## Required interfaces
 None.
@@ -45,7 +45,7 @@ Own hardware: a machine that stays on, Node 26, a fixed address or dynamic DNS n
 - `node --test tests/web.test.ts` (web, required-local; tools: node 26.5)
 
 ## Scenarios and presentation
-A therapist runs her shop on a small home server: `next build`, `next start` on port 3000 and Caddy in front for https://studio.example.com. A florist with little traffic starts on Netlify Free and moves to Netlify Personal when a month's credits run short. A busy salon with several staff on the dashboard runs on Vercel Pro.
+An owner runs her shop on a small home server: `next build`, `next start` on port 3000 and Caddy in front for https://shop.example.com. A florist with little traffic starts on Netlify Free and moves to Netlify Personal when a month's credits run short. A busy shop with several staff on the dashboard runs on Vercel Pro.
 
 ## Updates and removal
 Patch updates replace the files only; nothing is stored. A move to another provider is a new hosting selection: the steps of the new provider are run and the old project is removed by hand. Removing the component removes the headers and the health answer; the application then needs its own.

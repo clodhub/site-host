@@ -90,7 +90,7 @@ export function checkEnvironment(declarations: Declaration[], env: Record<string
 export type DeployStep = { description: string; command: string[] };
 export type DeployOptions = { siteAddress?: string; accountReference?: string | null; port?: number; project?: string; variables?: string[] };
 
-// The provider's project name: the subdomain of its own domain (example-studio.netlify.app), else the host with hyphens.
+// The provider's project name: the subdomain of its own domain (example-shop.netlify.app), else the host with hyphens.
 function projectName(host: string, suffix: string): string {
   const name = host.endsWith(suffix) ? host.slice(0, -suffix.length) : host.replace(/\./g, "-");
   return name.toLowerCase().slice(0, 63).replace(/-+$/, "");

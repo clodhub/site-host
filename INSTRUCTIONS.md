@@ -3,13 +3,13 @@
 ## For the agent
 Select this component for the site-host slot of every web shop; the recipe's hosting job selects the profile and writes `provider`. Set `siteAddress` from the address question (a public https address for Netlify and Vercel: `deploySteps` refuses localhost there) and `accountReference` from the hosting account question (`none` when there is none). Before deploying, call `checkEnvironment` with the application's declarations and stop with the missing names; show the owner `providerNotes(provider)`; then run `deploySteps(provider, { variables })` in order, doing the steps with an empty command by hand. Never offer Vercel Hobby for a shop: Vercel's Terms of Service allow it only for personal or non-commercial use. Pair Netlify and Vercel with mongodb-records, never memory-records.
 
-- Select package `pkg:clod/com.clodhub/site-host` version `0.2.0`.
+- Select package `pkg:clod/com.clodhub/site-host` version `0.3.0`.
 - Settings to configure:
   - `provider` (string, slug; optional; default `own-hardware`)
   - `siteAddress` (string, address; optional; default `http://localhost:3000`)
   - `accountReference` (string, slug; optional; default `none`)
   - `port` (integer; optional; default `3000`)
-- Connect the provided `site-host` (com.clodhub/site-host 1.0.0) to the application's `next.config.mjs` and `/api/health` route, and to the deployment.
+- Connect the provided `site-host` (com.clodhub/site-host 1.1.0) to the application's `next.config.mjs` and `/api/health` route, and to the deployment.
 - `netlify-free` and `netlify-personal` need the owner's Netlify account, `vercel-pro` a Vercel team (its slug is `accountReference`); `own-hardware` needs none. Provider sign-in tokens stay with whoever deploys, never in settings.
 
 ## For the developer

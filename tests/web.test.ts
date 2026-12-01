@@ -19,17 +19,17 @@ test("the settings template renders to the defaults", async () => {
 });
 
 test("settingsFrom takes the hosting job's provider and the site's address", () => {
-  assert.deepEqual(settingsFrom({ provider: "netlify-free", siteAddress: "https://studio.example.com/", accountReference: "example-team", port: "8080" }),
-    { provider: "netlify-free", siteAddress: "https://studio.example.com", accountReference: "example-team", port: 8080 });
+  assert.deepEqual(settingsFrom({ provider: "netlify-free", siteAddress: "https://shop.example.com/", accountReference: "example-team", port: "8080" }),
+    { provider: "netlify-free", siteAddress: "https://shop.example.com", accountReference: "example-team", port: 8080 });
   assert.equal(settingsFrom({ siteAddress: "https://example.com/shop" }).siteAddress, "https://example.com/shop");
-  for (const bad of [{ provider: "vercel-hobby" }, { provider: "netlify" }, { siteAddress: "studio.example.com" }, { siteAddress: "https://studio.example.com?x=1" },
+  for (const bad of [{ provider: "vercel-hobby" }, { provider: "netlify" }, { siteAddress: "shop.example.com" }, { siteAddress: "https://shop.example.com?x=1" },
     { accountReference: "Example Team" }, { port: "0" }, { port: "70000" }, { port: "eighty" }]) {
     assert.throws(() => settingsFrom(bad), RangeError, JSON.stringify(bad));
   }
 });
 
 test("securityHeaders are the source's, HSTS only for https and without preload", () => {
-  assert.deepEqual(securityHeaders("https://studio.example.com"), [
+  assert.deepEqual(securityHeaders("https://shop.example.com"), [
     { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
     { key: "X-Frame-Options", value: "DENY" },
     { key: "X-Content-Type-Options", value: "nosniff" },
@@ -42,12 +42,12 @@ test("securityHeaders are the source's, HSTS only for https and without preload"
 
 test("nextConfig puts the headers on every path before the application's own rules and drops X-Powered-By", async () => {
   const base = { images: { formats: ["image/webp"] }, async headers() { return [{ source: "/api/(.*)", headers: [{ key: "Cache-Control", value: "no-store" }] }]; } };
-  const merged = nextConfig(base, { siteAddress: "https://studio.example.com" });
+  const merged = nextConfig(base, { siteAddress: "https://shop.example.com" });
   assert.equal(merged.poweredByHeader, false);
   assert.deepEqual(merged.images, base.images);
   const rules = await (merged.headers as () => Promise<Array<{ source: string; headers: unknown[] }>>)();
   assert.deepEqual(rules.map((rule) => rule.source), ["/(.*)", "/api/(.*)"]);
-  assert.deepEqual(rules[0].headers, securityHeaders("https://studio.example.com"));
+  assert.deepEqual(rules[0].headers, securityHeaders("https://shop.example.com"));
   assert.deepEqual(await (nextConfig().headers as () => Promise<unknown[]>)(), [{ source: "/(.*)", headers: securityHeaders("http://localhost:3000") }]);
   assert.throws(() => nextConfig({ headers: [] }), RangeError);
   assert.equal(config.poweredByHeader, false);
@@ -62,9 +62,9 @@ test("checkEnvironment lists the required variables that are unset or blank", ()
 });
 
 test("own hardware: next build, then next start behind the owner's TLS proxy", () => {
-  const steps = deploySteps("own-hardware", { siteAddress: "https://studio.example.com", port: 3100, variables: ["ADMIN_PIN"] });
+  const steps = deploySteps("own-hardware", { siteAddress: "https://shop.example.com", port: 3100, variables: ["ADMIN_PIN"] });
   assert.deepEqual(commands(steps), ["npm ci", "", "npm run build", "npx next start --hostname localhost --port 3100",
-    "caddy reverse-proxy --from studio.example.com --to localhost:3100", "curl --fail --silent https://studio.example.com/api/health"]);
+    "caddy reverse-proxy --from shop.example.com --to localhost:3100", "curl --fail --silent https://shop.example.com/api/health"]);
   assert.match(steps[1].description, /\.env\.production.*ADMIN_PIN/);
   // Behind Caddy the shop listens on this machine only: nobody reaches it around the proxy with an X-Forwarded-For of their own.
   assert.match(steps[3].description, /this machine only/);
@@ -73,25 +73,25 @@ test("own hardware: next build, then next start behind the owner's TLS proxy", (
 });
 
 test("Netlify: create and link the project in the team, import the variables, deploy to production, point the domain", () => {
-  const steps = deploySteps("netlify-free", { siteAddress: "https://studio.example.com", accountReference: "example-team" });
-  assert.deepEqual(commands(steps), ["npm install --global netlify-cli", "netlify login", "netlify sites:create --name studio-example-com --account-slug example-team",
-    "netlify env:set NODE_VERSION 26", "", "netlify env:import .env.production", "netlify deploy --prod", "", "curl --fail --silent https://studio.example.com/api/health"]);
+  const steps = deploySteps("netlify-free", { siteAddress: "https://shop.example.com", accountReference: "example-team" });
+  assert.deepEqual(commands(steps), ["npm install --global netlify-cli", "netlify login", "netlify sites:create --name shop-example-com --account-slug example-team",
+    "netlify env:set NODE_VERSION 26", "", "netlify env:import .env.production", "netlify deploy --prod", "", "curl --fail --silent https://shop.example.com/api/health"]);
   assert.match(steps[4].description, /npm run build/);
-  assert.match(steps[7].description, /studio\.example\.com.*Netlify's domain settings/);
-  const own = deploySteps("netlify-personal", { siteAddress: "https://example-studio.netlify.app", accountReference: "none" });
-  assert.deepEqual(commands(own).slice(2, 7), ["netlify sites:create --name example-studio", "netlify env:set NODE_VERSION 26", "", "netlify env:import .env.production", "netlify deploy --prod"]);
+  assert.match(steps[7].description, /shop\.example\.com.*Netlify's domain settings/);
+  const own = deploySteps("netlify-personal", { siteAddress: "https://example-shop.netlify.app", accountReference: "none" });
+  assert.deepEqual(commands(own).slice(2, 7), ["netlify sites:create --name example-shop", "netlify env:set NODE_VERSION 26", "", "netlify env:import .env.production", "netlify deploy --prod"]);
   assert.equal(commands(own).filter((command) => command === "").length, 1);
-  assert.throws(() => deploySteps("netlify-free", { siteAddress: "https://studio.example.com", project: "Studio" }), RangeError);
+  assert.throws(() => deploySteps("netlify-free", { siteAddress: "https://shop.example.com", project: "Shop" }), RangeError);
   assert.throws(() => deploySteps("netlify-free", { siteAddress: "http://localhost:3000" }), /public address/);
 });
 
 test("Vercel Pro: link the project in the team, add each variable to production, deploy", () => {
-  const steps = deploySteps("vercel-pro", { siteAddress: "https://studio.example.com", accountReference: "example-team", project: "example-studio", variables: ["ADMIN_PIN", "MONGODB_URI"] });
-  assert.deepEqual(commands(steps), ["npm install --global vercel", "vercel login", "vercel link --yes --project example-studio --scope example-team",
+  const steps = deploySteps("vercel-pro", { siteAddress: "https://shop.example.com", accountReference: "example-team", project: "example-shop", variables: ["ADMIN_PIN", "MONGODB_URI"] });
+  assert.deepEqual(commands(steps), ["npm install --global vercel", "vercel login", "vercel link --yes --project example-shop --scope example-team",
     "vercel env add ADMIN_PIN --environment production", "vercel env add MONGODB_URI --environment production", "vercel deploy --prod", "",
-    "curl --fail --silent https://studio.example.com/api/health"]);
-  assert.deepEqual(commands(deploySteps("vercel-pro", { siteAddress: "https://example-studio.vercel.app", accountReference: null })).slice(2, 5),
-    ["vercel link --yes --project example-studio", "vercel env add", "vercel deploy --prod"]);
+    "curl --fail --silent https://shop.example.com/api/health"]);
+  assert.deepEqual(commands(deploySteps("vercel-pro", { siteAddress: "https://example-shop.vercel.app", accountReference: null })).slice(2, 5),
+    ["vercel link --yes --project example-shop", "vercel env add", "vercel deploy --prod"]);
   assert.throws(() => deploySteps("vercel-hobby"), RangeError);
   assert.throws(() => deploySteps("vercel-pro"), /public address/);
   assert.throws(() => deploySteps("vercel-pro", { variables: ["not a name"] }), RangeError);
@@ -102,7 +102,7 @@ test("the providers are the suitability profiles, each with notes that name thei
   assert.deepEqual(providers(), suitability.profiles.map((profile: { id: string }) => profile.id));
   for (const provider of providers()) {
     assert.ok(providerNotes(provider).length > 100, provider);
-    assert.ok(deploySteps(provider, { siteAddress: "https://studio.example.com" }).length >= 3, provider);
+    assert.ok(deploySteps(provider, { siteAddress: "https://shop.example.com" }).length >= 3, provider);
   }
   for (const provider of ["netlify-free", "netlify-personal", "vercel-pro"]) assert.match(providerNotes(provider), /https:\/\//);
   assert.match(providerNotes("vercel-pro"), /Hobby plan is not offered/);

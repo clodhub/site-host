@@ -1,6 +1,6 @@
 {
   "name": "site-host",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "sourceRevision": "219d7dc979278f850fe0efd83c5e11eee26c3217",
   "title": "Site host",
   "description": "Runs a shop's Next.js application on the owner's machine or on Netlify or Vercel: security headers and next.config, an environment check, the deployment steps for each provider and what each provider costs.",
@@ -14,7 +14,7 @@
     {
       "id": "site-host",
       "type": "com.clodhub/site-host",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "path": "interfaces/site-host.json"
     }
   ],
@@ -72,11 +72,11 @@
   ],
   "text": {
     "purpose": "A shop is one Next.js application that has to run somewhere: on the owner's own machine, or on a hosting provider. This component holds what depends on that choice. `securityHeaders` and `nextConfig` give every page the source's security headers (HSTS only over https) and drop the X-Powered-By header; `checkEnvironment` stops a deployment that lacks a required variable; `deploySteps` lists, for the chosen provider, the commands from installing to the health check, never with a secret value in them; `providerNotes` states what the provider costs and limits and what happens at the limits, from the provider's own pages; `health` answers the shop's `/api/health` route. Its suitability profiles are the recipe's hosting choices: `own-hardware`, `netlify-free`, `netlify-personal` and `vercel-pro`.",
-    "userInputs": "`provider` is written by the recipe's hosting job from the selected suitability profile (`own-hardware`, `netlify-free`, `netlify-personal` or `vercel-pro`). `siteAddress` is the shop's public address (https://studio.example.com; `http://localhost:3000` for a trial). `accountReference` is the provider's team slug (`none` for a personal account or own hardware). `port` is the port `next start` listens on, on the owner's machine.",
+    "userInputs": "`provider` is written by the recipe's hosting job from the selected suitability profile (`own-hardware`, `netlify-free`, `netlify-personal` or `vercel-pro`). `siteAddress` is the shop's public address (https://shop.example.com; `http://localhost:3000` for a trial). `accountReference` is the provider's team slug (`none` for a personal account or own hardware). `port` is the port `next start` listens on, on the owner's machine.",
     "integration": "`next.config.mjs` exports `nextConfig({ ...the application's own config })`; `app/api/health/route.ts` exports `GET = () => health()`. Other components take `installedSettings().siteAddress` as the site's address (site-metadata's canonical links, reservations' links in emails). Before a deployment the agent runs `checkEnvironment` with the application's declared variables and stops on any missing, then runs `deploySteps(provider, { variables })` in order and shows `providerNotes(provider)` to the owner. Server only.",
     "infrastructure": "Own hardware: a machine that stays on, Node 26, a fixed address or dynamic DNS name and Caddy (or another TLS proxy) for https; nothing is charged by a provider. Netlify Free: an account, no charge, 300 credits a month with a hard limit. Netlify Personal: $9 a month, 1,000 credits. Vercel Pro: $20 a month per developer seat with $20 of usage credit, then usage on demand. On Netlify and Vercel the functions keep no memory or disk between requests, so the records slot takes mongodb-records there. Prices and limits as read on 2026-11-26 (sources in `suitability.json` and `providerNotes`).",
     "verification": "`tests/web.test.ts` checks the settings template and its forms, the source's security headers with HSTS only over https, the merged next.config, the environment check, the steps for own hardware (with and without https), Netlify (a custom domain and a netlify.app one) and Vercel (with variables and without), that the providers equal the suitability profiles and have sourced notes, the health response and the example plan. The class suite (`classes/site-host-class/check.mjs`) checks the shared contract for every provider an implementation offers, including that no command carries a secret from the environment.",
-    "scenarios": "A therapist runs her shop on a small home server: `next build`, `next start` on port 3000 and Caddy in front for https://studio.example.com. A florist with little traffic starts on Netlify Free and moves to Netlify Personal when a month's credits run short. A busy salon with several staff on the dashboard runs on Vercel Pro.",
+    "scenarios": "An owner runs her shop on a small home server: `next build`, `next start` on port 3000 and Caddy in front for https://shop.example.com. A florist with little traffic starts on Netlify Free and moves to Netlify Personal when a month's credits run short. A busy shop with several staff on the dashboard runs on Vercel Pro.",
     "updates": "Patch updates replace the files only; nothing is stored. A move to another provider is a new hosting selection: the steps of the new provider are run and the old project is removed by hand. Removing the component removes the headers and the health answer; the application then needs its own."
   },
   "agentInstructions": "Select this component for the site-host slot of every web shop; the recipe's hosting job selects the profile and writes `provider`. Set `siteAddress` from the address question (a public https address for Netlify and Vercel: `deploySteps` refuses localhost there) and `accountReference` from the hosting account question (`none` when there is none). Before deploying, call `checkEnvironment` with the application's declarations and stop with the missing names; show the owner `providerNotes(provider)`; then run `deploySteps(provider, { variables })` in order, doing the steps with an empty command by hand. Never offer Vercel Hobby for a shop: Vercel's Terms of Service allow it only for personal or non-commercial use. Pair Netlify and Vercel with mongodb-records, never memory-records.",
@@ -216,13 +216,13 @@
     {
       "reference": {
         "name": "pkg:clod/com.clodhub/site-host-class",
-        "version": "1.0.0",
-        "digest": "bcc387d4c405c90f5751379a1da2425459d2b88fc5237e230dcd50703a898fdb"
+        "version": "1.1.0",
+        "digest": "07797ca286d252055d8b0497fcf3713419bd21d2597287d5e329a39010ea9463"
       },
       "descriptor": {
         "format": 3,
         "name": "pkg:clod/com.clodhub/site-host-class",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "title": "Site host",
         "summary": "Runs a shop's Next.js application on the owner's machine or a hosting provider: security headers, environment check, deployment steps and provider costs",
         "category": "devices-and-hosts/web",
@@ -230,7 +230,7 @@
         "provides": [
           {
             "type": "com.clodhub/site-host",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "path": "classes/site-host-class/site-host.json",
             "modules": {
               "server": [
@@ -262,7 +262,7 @@
         "inventory": [
           {
             "path": "classes/site-host-class/check.mjs",
-            "digest": "350f99df710cddfdcee2e524ac7846ee1eed2520ff26be4971ce40bdd9ce3bd9"
+            "digest": "3811a7eebff042f53fdf812443c7f97e69bceafc04cff78583be668f1f66feb0"
           },
           {
             "path": "classes/site-host-class/runtime.mjs",
@@ -270,7 +270,7 @@
           },
           {
             "path": "classes/site-host-class/site-host.json",
-            "digest": "2bf2c2ffceb2eae5818a4bbe57b9f2bd8382312ce3e33d349ac29fb88050a035"
+            "digest": "15a8edf937eaee22adfcd468f06a893b1b7f6f2f3f93a7c487df9d49daa1990e"
           }
         ],
         "verification": [
@@ -303,8 +303,8 @@
   "implements": [
     {
       "name": "pkg:clod/com.clodhub/site-host-class",
-      "version": "1.0.0",
-      "digest": "bcc387d4c405c90f5751379a1da2425459d2b88fc5237e230dcd50703a898fdb"
+      "version": "1.1.0",
+      "digest": "07797ca286d252055d8b0497fcf3713419bd21d2597287d5e329a39010ea9463"
     }
   ],
   "release": {
